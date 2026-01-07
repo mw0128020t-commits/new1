@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduEgypt</title>
+    <link rel="shortcut icon" href="./images/favicon-32x32.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a252f;
+            --secondary: #2980b9;
+            --accent: #f1c40f;
+            --bg-color: #f0f2f5;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 15px rgba(0,0,0,0.05);
+            --nav-height: 70px;
+            --pro-color: #27ae60;
+            --con-color: #c0392b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.4;
+            padding-top: var(--nav-height);
+            padding-bottom: 50px;
+            /* Smooth scrolling for the whole page */
+            scroll-behavior: smooth;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            height: var(--nav-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .logo:hover { transform: scale(1.05); }
+        .logo i { color: var(--accent); animation: spin 3s infinite linear; }
+
+        /* Header & Search */
+        header {
+            background: #fff;
+            padding: 40px 20px 20px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.1);
+            transform: scale(1.02);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            transition: color 0.3s;
+        }
+
+        .search-input:focus + .search-icon { color: var(--secondary); }
+
+        /* Filter Buttons */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            background: #d5d5d5;
+        }
+
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(41, 128, 185, 0.3);
+        }
+
+        /* Grid */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            border-left: 5px solid transparent;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            /* Prepare for animation */
+            opacity: 0; 
+            transform: translateY(30px);
+        }
+
+        /* Card Animation Class */
+        .card.animate-entry {
+            animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hover Effect - Enhanced */
+        .card:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Category Colors */
+        .cat-public-school { border-left-color: #3498db; }
+        .cat-lang-school { border-left-color: #9b59b6; }
+        .cat-intl-school { border-left-color: #e67e22; }
+        .cat-tech-school { border-left-color: #16a085; }
+        .cat-public-uni { border-left-color: #27ae60; }
+        .cat-private-uni { border-left-color: #c0392b; }
+        
+        /* FACULTY COLORS */
+        .cat-med { border-left-color: #e74c3c; }
+        .cat-eng { border-left-color: #e67e22; }
+        .cat-pharma { border-left-color: #27ae60; }
+        .cat-cs { border-left-color: #2980b9; }
+        .cat-dent { border-left-color: #8e44ad; }
+        .cat-biz { border-left-color: #f1c40f; } /* Commerce */
+        .cat-vet { border-left-color: #795548; } /* Vet */
+        .cat-nursing { border-left-color: #e91e63; } /* Nursing */
+        
+        .cat-science { border-left-color: #9b59b6; } 
+        .cat-law { border-left-color: #34495e; } 
+        .cat-art { border-left-color: #e91e63; } 
+        .cat-fine-arts { border-left-color: #ff4081; } 
+        .cat-sharia { border-left-color: #795548; } 
+        .cat-edu { border-left-color: #ff9800; } 
+        .cat-pe { border-left-color: #009688; } /* Physical Education */
+        
+        .cat-inst { border-left-color: #7f8c8d; }
+
+        .card-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            align-self: flex-start;
+            transition: transform 0.2s;
+        }
+        
+        .card:hover .card-badge { transform: scale(1.05); }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .card-loc {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .price-tag {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+        
+        .card:hover .price-tag { background: #eef2f7; }
+
+        /* Pros/Cons List Styling */
+        .pc-list {
+            list-style: none;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        
+        .pc-list li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 4px;
+            color: #555;
+            transition: transform 0.2s;
+        }
+
+        .card:hover .pc-list li { transform: translateX(5px); }
+
+        .pro-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--pro-color);
+        }
+
+        .con-list li::before {
+            content: '\f00d';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--con-color);
+        }
+
+        .pc-header {
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 40px;
+            color: #777;
+            font-size: 1.2rem;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .card-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-scale-balanced"></i> EduEgypt
+        </div>
+        <div style="font-size: 0.9rem; opacity: 0.8;">( <span><i class="fa-solid fa-school-flag"></i></span> Schools & Faculties <span> <i class="fa-light fa-solid fa-user-graduate"></i></span> )</div>
+    </nav>
+
+    <header>
+        <h1><i class="fa-info fa-solid fa-user-graduate" style="font-size:70px;"></i></h1><br>
+        <h1>EduEgypt</h1>
+        <p style="margin-top: 10px; color: #666;">Search by name, faculty type, location, or school district</p>
+        
+        <div class="search-container">
+            <i class="fa-solid fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="e.g. Engineering, Thanaweya, Maadi, Assiut...">
+        </div>
+
+        <div class="filter-tabs" id="filterContainer">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="school">Schools</button>
+            <button class="filter-btn" data-filter="faculty">Faculties & Colleges</button>
+            <button class="filter-btn" data-filter="university">Universities</button>
+            <button class="filter-btn" data-filter="institute">Institutes</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="content-grid" class="card-grid">
+            <!-- Cards Injected via JS -->
+        </div>
+    </div>
+
+    <script>
+        // --- MASSIVE COMPREHENSIVE DATABASE ---
+        const db = [
+            
+            // =========================================================================
+            // === SCHOOLS: APPLIED TECHNOLOGY (Expanded List) ===
+            // =========================================================================
+            { type: 'school', sub: 'Applied Tech', name: 'El Galala Applied Technology', loc: 'Galala City', price: '5,000 - 10,000 EGP', pros: ['Industry partners', 'Modern labs', 'High job demand'], cons: ['Location is remote', 'New system'] },
+            { type: 'school', sub: 'Applied Tech', name: 'El Salam Applied Technology', loc: 'Cairo (El Salam City)', price: '5,000 - 10,000 EGP', pros: ['German cooperation (some)', 'Technical skills'], cons: ['Strict discipline'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Ismailia Applied Technology', loc: 'Ismailia', price: '5,000 - 10,000 EGP', pros: ['Suez Canal zone jobs'], cons: ['Limited social life'] },
+            { type: 'school', sub: 'Applied Tech', name: '10th of Ramadan Applied Tech', loc: 'Sharqia (10th Ramadan)', price: '5,000 - 10,000 EGP', pros: ['Industrial zone connections'], cons: ['Commuting distance'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Quesna Applied Technology', loc: 'Monufia (Quesna)', price: '5,000 - 10,000 EGP', pros: ['Agriculture tech focus'], cons: ['Rural area'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Damietta Applied Tech', loc: 'Damietta', price: '5,000 - 10,000 EGP', pros: ['Furniture/Manufacturing link'], cons: ['Newer establishment'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Borg El Arab Applied Tech', loc: 'Alexandria (Borg El Arab)', price: '5,000 - 10,000 EGP', pros: ['Alex industrial zone'], cons: ['Far from center'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Assiut Applied Tech', loc: 'Assiut (New City)', price: '4,000 - 8,000 EGP', pros: ['Upper Egypt development'], cons: ['Limited facilities initially'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Sohag Applied Tech', loc: 'Sohag', price: '4,000 - 8,000 EGP', pros: ['Service to region'], cons: ['Resources'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Minia Applied Tech', loc: 'Minia', price: '4,000 - 8,000 EGP', pros: ['Local opportunities'], cons: ['Regional'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Beni Suef Applied Tech', loc: 'Beni Suef', price: '4,000 - 8,000 EGP', pros: ['Industrial growth area'], cons: ['Commuting'] },
+            { type: 'school', sub: 'Applied Tech', name: 'New Aswan Applied Tech', loc: 'Aswan', price: '4,000 - 8,000 EGP', pros: ['Upper Egypt hub'], cons: ['Remote'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Luxor Applied Technology', loc: 'Luxor', price: '4,000 - 8,000 EGP', pros: ['Tourism maintenance focus'], cons: ['Limited industries'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Qena Applied Technology', loc: 'Qena', price: '4,000 - 8,000 EGP', pros: ['Service to South Valley'], cons: ['Facilities'] },
+            { type: 'school', sub: 'Applied Tech', name: 'Abu Kabir Applied Tech', loc: 'Sharqia', price: '4,000 - 8,000 EGP', pros: ['Agricultural tech'], cons: ['Location'] },
+
+            // =========================================================================
+            // === SCHOOLS: PUBLIC (National) ===
+            // =========================================================================
+            { type: 'school', sub: 'Public School', name: 'El Nasr Boys School', loc: 'Giza / Heliopolis', price: '500 - 2,000 EGP', pros: ['History', 'Strong alumni', 'Cheap'], cons: ['Crowded', 'Old buildings'] },
+            { type: 'school', sub: 'Public School', name: 'El Orman School', loc: 'Giza ( Dokki)', price: '500 - 2,000 EGP', pros: ['Strong reputation', 'Good grades'], cons: ['Strict', 'Limited resources'] },
+            { type: 'school', sub: 'Public School', name: 'El Salam School', loc: 'Cairo (Hadayek El Maadi)', price: '500 - 2,000 EGP', pros: ['Academic focus'], cons: ['Large class sizes'] },
+            { type: 'school', sub: 'Public School', name: 'El Obour School', loc: 'Giza', price: '500 - 2,000 EGP', pros: ['Historic'], cons: ['Needs renovation'] },
+            { type: 'school', sub: 'Public School', name: 'El Galaa School', loc: 'Cairo (Abbasia)', price: '500 - 2,000 EGP', pros: ['Strong military-style discipline'], cons: ['Strict environment'] },
+            { type: 'school', sub: 'Public School', name: 'Port Said School', loc: 'Cairo (Ramses)', price: '500 - 2,000 EGP', pros: ['Central location'], cons: ['Old facilities'] },
+            { type: 'school', sub: 'Public School', name: 'El Manar School', loc: 'Alexandria (Mansheya)', price: '500 - 2,000 EGP', pros: ['Top in Alex', 'Prestige'], cons: ['Very crowded'] },
+            { type: 'school', sub: 'Public School', name: 'El Nasr Girls School', loc: 'Giza', price: '500 - 2,000 EGP', pros: ['Strong academics'], cons: ['Strict'] },
+            { type: 'school', sub: 'Public School', name: 'El Montazah School', loc: 'Alexandria', price: '500 - 2,000 EGP', pros: ['Good environment'], cons: ['Resources'] },
+
+            // =========================================================================
+            // === SCHOOLS: LANGUAGE (NLE) ===
+            // =========================================================================
+            { type: 'school', sub: 'Language School', name: 'El Safir Language School', loc: 'Giza / Dokki', price: '15,000 - 25,000 EGP', pros: ['Top tier', 'High grades'], cons: ['Expensive for NLE', 'Pressure'] },
+            { type: 'school', sub: 'Language School', name: 'El Salam Language School', loc: 'Maadi / Heliopolis', price: '15,000 - 30,000 EGP', pros: ['Consistent quality', 'Multiple branches'], cons: ['Very strict'] },
+            { type: 'school', sub: 'Language School', name: 'St. Fatima Language School', loc: 'Heliopolis', price: '15,000 - 25,000 EGP', pros: ['Community feel', 'Good activities'], cons: ['Thanaweya pressure'] },
+            { type: 'school', sub: 'Language School', name: 'El Nasr Language School', loc: 'Giza', price: '15,000 - 25,000 EGP', pros: ['Reputation'], cons: ['Older facilities'] },
+            { type: 'school', sub: 'Language School', name: 'Maadi Language School (MLS)', loc: 'Maadi', price: '20,000 - 35,000 EGP', pros: ['Diverse student body', 'Good English'], cons: ['Price increase'] },
+            { type: 'school', sub: 'Language School', name: 'Modern School of Egypt (MSE)', loc: 'New Cairo', price: '25,000 - 40,000 EGP', pros: ['Modern campus', 'Facilities'], cons: ['Distance from downtown'] },
+            { type: 'school', sub: 'Language School', name: 'Beverly Hills Schools', loc: '6th October / Nasr City', price: '20,000 - 35,000 EGP', pros: ['Good reputation'], cons: ['Multiple branches vary'] },
+            { type: 'school', sub: 'Language School', name: 'Heliopolis Language School', loc: 'Heliopolis (Korba)', price: '15,000 - 25,000 EGP', pros: ['Central location'], cons: ['Small campus'] },
+            { type: 'school', sub: 'Language School', name: 'El Rowad Language School', loc: 'Alexandria', price: '15,000 - 25,000 EGP', pros: ['Top in Alex'], cons: ['Cost'] },
+            { type: 'school', sub: 'Language School', name: 'Manar Language School', loc: 'Alexandria', price: '15,000 - 25,000 EGP', pros: ['Strong academics'], cons: ['Facilities'] },
+            { type: 'school', sub: 'Language School', name: 'Choueifat (Sabah)', loc: 'Cairo (5th Settlement)', price: '25,000 - 45,000 EGP', pros: ['Sabis system', 'Discipline'], cons: ['High pressure', 'Exams'] },
+
+            // =========================================================================
+            // === SCHOOLS: INTERNATIONAL ===
+            // =========================================================================
+            { type: 'school', sub: 'Intl School', name: 'Cairo American College (CAC)', loc: 'Maadi', price: '450,000 - 600,000 EGP', pros: ['US Curriculum', 'Top facilities', 'Diverse'], cons: ['Very expensive', 'Waiting list'] },
+            { type: 'school', sub: 'Intl School', name: 'British International School (BISC)', loc: 'Cairo (Beverly Hills)', price: '350,000 - 550,000 EGP', pros: ['British Standards', 'Academic excellence'], cons: ['Elitist', 'Pricey'] },
+            { type: 'school', sub: 'Intl School', name: 'Modern English School (MES)', loc: 'New Cairo', price: '300,000 - 500,000 EGP', pros: ['British/American tracks', 'Established'], cons: ['Campus distance'] },
+            { type: 'school', sub: 'Intl School', name: 'Deutsche Evangelische Oberschule (DEO)', loc: 'Cairo (Doqqi)', price: '200,000 - 350,000 EGP', pros: ['German Curriculum', 'Cheap for Intl'], cons: ['German language requirement'] },
+            { type: 'school', sub: 'Intl School', name: 'Collège de la Sainte Famille (Jésuites)', loc: 'Cairo (Faggala/Downtown)', price: '100,000 - 200,000 EGP', pros: ['French', 'Strong history/discipline'], cons: ['Strict', 'Old buildings'] },
+            { type: 'school', sub: 'Intl School', name: 'Lycée Français du Caire (LFC)', loc: 'New Cairo / Maadi', price: '250,000 - 400,000 EGP', pros: ['French Curriculum', 'Diploma recognition'], cons: ['Cost'] },
+            { type: 'school', sub: 'Intl School', name: 'American International School (AIS)', loc: 'New Cairo', price: '300,000 - 450,000 EGP', pros: ['US System', 'Campus'], cons: ['Management turnover'] },
+            { type: 'school', sub: 'Intl School', name: 'New Cairo British International School (NCBIS)', loc: 'New Cairo', price: '250,000 - 400,000 EGP', pros: ['British', 'Inclusive'], cons: ['Location'] },
+            { type: 'school', sub: 'Intl School', name: 'Schutz American School', loc: 'Alexandria', price: '300,000 - 500,000 EGP', pros: ['Top in Alex', 'US Curriculum'], cons: ['Cost'] },
+            { type: 'school', sub: 'Intl School', name: 'Alexandria International School', loc: 'Alexandria', price: '150,000 - 250,000 EGP', pros: ['British/IB options'], cons: ['Small campus'] },
+            { type: 'school', sub: 'Intl School', name: 'British School of Alexandria (BSA)', loc: 'Alexandria (Smouha)', price: '200,000 - 350,000 EGP', pros: ['British heritage'], cons: ['Old campus'] },
+            { type: 'school', sub: 'Intl School', name: 'Modern Education Schools (MES)', loc: 'New Cairo', price: '250,000 - 400,000 EGP', pros: ['IGCSE/Am. Diploma'], cons: ['Capacity'] },
+            { type: 'school', sub: 'Intl School', name: 'Metropolitan School', loc: 'New Cairo', price: '250,000 - 400,000 EGP', pros: ['US Curriculum', 'New facilities'], cons: ['Newer school'] },
+            { type: 'school', sub: 'Intl School', name: 'Green Heights International School', loc: 'New Cairo', price: '200,000 - 300,000 EGP', pros: ['Good value', 'British'], cons: ['Distance'] },
+            { type: 'school', sub: 'Intl School', name: 'International School of Egypt (ISE)', loc: '6th October', price: '150,000 - 250,000 EGP', pros: ['Affordable Intl', 'American'], cons: ['Management'] },
+            { type: 'school', sub: 'Intl School', name: 'Narmer American College', loc: 'New Cairo', price: '150,000 - 250,000 EGP', pros: ['Affordable'], cons: ['Less prestige'] },
+            { type: 'school', sub: 'Intl School', name: 'Universal American School', loc: 'New Cairo', price: '250,000 - 400,000 EGP', pros: 'US Curriculum', cons: ['Price'] },
+            { type: 'school', sub: 'Intl School', name: 'Salahaldin International School', loc: 'New Cairo', price: '200,000 - 300,000 EGP', pros: ['US Curriculum'], cons: ['Location'] },
+            { type: 'school', sub: 'Intl School', name: 'Dream International School', loc: '6th October', price: '150,000 - 250,000 EGP', pros: ['Affordable'], cons: ['Facilities'] },
+
+
+            // =========================================================================
+            // === FACULTIES: CAIRO UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Cairo Univ Faculty of Medicine (Kasr Al Ainy)', loc: 'Giza (Manial)', price: '2,000 - 5,000 EGP', pros: ['Historical prestige', 'Huge clinical exposure', 'Top doctors'], cons: ['Extremely crowded', 'Old facilities', 'Stressful'] },
+            { type: 'faculty', sub: 'Dentistry', name: 'Cairo Univ Faculty of Oral & Dental Medicine', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['Top dental school', 'Good patients'], cons: ['Crowded', 'Tools shortage'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Cairo Univ Faculty of Pharmacy', loc: 'Giza (Khalifa El Maamoun)', price: '2,000 - 5,000 EGP', pros: 'Strong science base', cons: ['Theory heavy'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Cairo Univ Faculty of Engineering', loc: 'Giza (Giza Square)', price: '2,000 - 5,000 EGP', pros: ['Top engineering school', 'All majors', 'Strong alumni'], cons: ['Labs condition', 'Very large classes'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Cairo Univ Faculty of Computers & Info', loc: 'Giza (5th Settlement)', price: '2,000 - 5,000 EGP', pros: ['New campus', 'Strong CS'], cons: ['Commute for old staff'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Cairo Univ Faculty of Commerce', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['English/French sections', 'High demand'], cons: ['Very large numbers', 'Lack of practical'] },
+            { type: 'faculty', sub: 'Law', name: 'Cairo Univ Faculty of Law', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['Prestige', 'Alumni in courts'], cons: ['Old curriculum', 'No internships'] },
+            { type: 'faculty', sub: 'Science', name: 'Cairo Univ Faculty of Science', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['Research', 'Professors'], cons: ['Limited jobs without masters'] },
+            { type: 'faculty', sub: 'Arts', name: 'Cairo Univ Faculty of Arts', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['Variety of depts (History/English/Phil)', 'Cheap'], cons: ['Theoretical'] },
+            { type: 'faculty', sub: 'Fine Arts', name: 'Helwan Univ Faculty of Fine Arts', loc: 'Zamalek/Giza', price: '2,000 - 5,000 EGP', pros: 'Top arts', cons: ['Supplies cost', 'Entry exam'] },
+            { type: 'faculty', sub: 'Education', name: 'Cairo Univ Faculty of Education', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: 'Teaching path', cons: ['Low salary'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Cairo Univ Faculty of Nursing', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: 'Job security', cons: ['Shifts', 'Stigma'] },
+            { type: 'faculty', sub: 'Applied Arts', name: 'Helwan Univ Faculty of Applied Arts', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: 'Design focus', cons: ['Equipment costs'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Cairo Univ Faculty of PE', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: 'Sports focus', cons: ['Physical demand'] },
+
+            // =========================================================================
+            // === FACULTIES: AIN SHAMS UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Ain Shams Univ Faculty of Medicine', loc: 'Cairo (Abbasia)', price: '2,000 - 5,000 EGP', pros: ['Strong hospitals', 'Good ranking'], cons: ['Crowded', 'Old buildings'] },
+            { type: 'faculty', sub: 'Dentistry', name: 'Ain Shams Univ Faculty of Dentistry', loc: 'Cairo (Abbasia)', price: '2,000 - 5,000 EGP', pros: ['Clinical experience'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Ain Shams Univ Faculty of Pharmacy', loc: 'Cairo (Abbasia)', price: '2,000 - 5,000 EGP', pros: ['Curriculum'], cons: ['Old labs'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Ain Shams Univ Faculty of Engineering', loc: 'Cairo (Abbasia)', price: '2,000 - 5,000 EGP', pros: ['Strong architecture', 'Reputation'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Ain Shams Univ Faculty of Computers', loc: 'Cairo (Abbassia)', price: '2,000 - 5,000 EGP', pros: ['Good staff'], cons: ['Campus'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Ain Shams Univ Faculty of Commerce', loc: 'Cairo (Abbasia)', price: '2,000 - 5,000 EGP', pros: ['English section'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Law', name: 'Ain Shams Univ Faculty of Law', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: ['Professors'], cons: ['Access'] },
+            { type: 'faculty', sub: 'Al-Alsun', name: 'Ain Shams Univ Faculty of Al-Alsun', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: ['Translation/Languages', 'High demand'], cons: ['Heavy workload'] },
+            { type: 'faculty', sub: 'Science', name: 'Ain Shams Univ Faculty of Science', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Geology/Bio', cons: ['Old buildings'] },
+            { type: 'faculty', sub: 'Arts', name: 'Ain Shams Univ Faculty of Arts', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Languages', cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Education', name: 'Ain Shams Univ Faculty of Education', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Teaching', cons: ['Prestige'] },
+            { type: 'faculty', sub: 'Specific Education', name: 'Ain Shams Faculty of Specific Education', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Music/Art/Home Econ', cons: ['Niche'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Ain Shams Faculty of Nursing', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Hospital link', cons: ['Stress'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Ain Shams Faculty of PE', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Sports', cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Women', name: 'Ain Shams Faculty of Arts for Women', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: 'Environment', cons: ['Limited majors'] },
+
+            // =========================================================================
+            // === FACULTIES: ALEXANDRIA UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Alexandria Univ Faculty of Medicine', loc: 'Alexandria (El Azareeta)', price: '2,000 - 5,000 EGP', pros: ['Prestige', 'Marine medicine focus'], cons: ['Old hospital'] },
+            { type: 'faculty', sub: 'Dentistry', name: 'Alexandria Univ Faculty of Dentistry', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Good clinics'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Alexandria Univ Faculty of Pharmacy', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Pharma-chemistry'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Alexandria Univ Faculty of Engineering', loc: 'Alexandria (Shatby)', price: '2,000 - 5,000 EGP', pros: ['Architectural heritage', 'Marine/Structural'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Alexandria Univ Faculty of Commerce', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['English section'], cons: ['Numbers'] },
+            { type: 'faculty', sub: 'Law', name: 'Alexandria Univ Faculty of Law', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['History'], cons: ['Curriculum'] },
+            { type: 'faculty', sub: 'Science', name: 'Alexandria Univ Faculty of Science', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Oceanography'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Arts', name: 'Alexandria Univ Faculty of Arts', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Literature'], cons: ['Jobs'] },
+            { type: 'faculty', sub: 'Fine Arts', name: 'Alexandria Univ Faculty of Fine Arts', loc: 'Alexandria (Moharam Bey)', price: '2,000 - 5,000 EGP', pros: ['Creative atmosphere'], cons: ['Facilities vs Helwan'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Alexandria Univ Faculty of Nursing', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Alexandria Univ Faculty of PE', loc: 'Alexandria (Sporting)', price: '2,000 - 5,000 EGP', pros: 'Sports', cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Tourism & Hotels', name: 'Alexandria Univ Faculty of Tourism', loc: 'Alexandria', price: '2,000 - 5,000 EGP', pros: ['Industry in Alex'], cons: ['Seasonal work'] },
+
+            // =========================================================================
+            // === FACULTIES: ASSIUT UNIVERSITY (Upper Egypt Hub) ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Assiut Univ Faculty of Medicine', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Strong surgery dept', 'Serves huge region'], cons: ['Pressure on hospitals'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Assiut Univ Faculty of Engineering', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Reputation in Upper Egypt'], cons: ['Remote location'] },
+            { type: 'faculty', sub: 'Science', name: 'Assiut Univ Faculty of Science', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Geology/Physics research'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Assiut Univ Faculty of Commerce', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Business focus'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Assiut Univ Faculty of Law', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Legal center for south'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Education', name: 'Assiut Univ Faculty of Education', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Teachers for region'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Assiut Univ Faculty of PE', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Facilities'], cons: ['Climate'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Assiut Univ Faculty of Nursing', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Stress'] },
+            { type: 'faculty', sub: 'Vet', name: 'Assiut Univ Faculty of Veterinary', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Animal resources'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Assiut Univ Faculty of Pharmacy', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Pharmaceutical industry'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Agriculture', name: 'Assiut Univ Faculty of Agriculture', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Farming research'], cons: ['Remote'] },
+
+            // =========================================================================
+            // === FACULTIES: MANSOURA UNIVERSITY (Delta Hub) ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Mansoura Univ Faculty of Medicine', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Famous Nephrology center', 'Top regional med school'], cons: ['Competitive admission'] },
+            { type: 'faculty', sub: 'Dentistry', name: 'Mansoura Univ Faculty of Dentistry', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Strong clinics'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Mansoura Univ Faculty of Engineering', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Strong reputation'], cons: ['Campus size'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Mansoura Univ Faculty of Commerce', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['English section'], cons: ['Numbers'] },
+            { type: 'faculty', sub: 'Science', name: 'Mansoura Univ Faculty of Science', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Research'], cons: ['Equipment'] },
+            { type: 'faculty', sub: 'Law', name: 'Mansoura Univ Faculty of Law', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Delta legal hub'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Education', name: 'Mansoura Univ Faculty of Education', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Mansoura Univ Faculty of Pharmacy', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Clinical pharmacy'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Mansoura Univ Faculty of PE', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Mansoura Univ Faculty of Nursing', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Hospital link'], cons: ['Workload'] },
+
+            // =========================================================================
+            // === FACULTIES: TANTA UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Tanta Univ Faculty of Medicine', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Large hospitals'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Tanta Univ Faculty of Engineering', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Central Delta'], cons: ['Old buildings'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Tanta Univ Faculty of Commerce', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['English section'], cons: ['Capacity'] },
+            { type: 'faculty', sub: 'Law', name: 'Tanta Univ Faculty of Law', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Legal education'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Tanta Univ Faculty of Science', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Geology/Botany'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Tanta Univ Faculty of Education', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Teachers'], cons: ['Prestige'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Tanta Univ Faculty of Nursing', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Stress'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Tanta Univ Faculty of PE', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Tanta Univ Faculty of Pharmacy', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Industry link'], cons: ['Labs'] },
+
+            // =========================================================================
+            // === FACULTIES: ZAGAZIG UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Zagazig Univ Faculty of Medicine', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Strong'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Vet', name: 'Zagazig Univ Faculty of Veterinary', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Top Vet school in Egypt', 'Strong research'], cons: ['Location', 'Facilities'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Zagazig Univ Faculty of Engineering', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Reputation'], cons: ['Infrastructure'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Zagazig Univ Faculty of Commerce', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['English section'], cons: ['Numbers'] },
+            { type: 'faculty', sub: 'Law', name: 'Zagazig Univ Faculty of Law', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Delta hub'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Zagazig Univ Faculty of Science', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Research'], cons: ['Equipment'] },
+            { type: 'faculty', sub: 'Education', name: 'Zagazig Univ Faculty of Education', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Teachers'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Zagazig Univ Faculty of Pharmacy', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Zagazig Univ Faculty of Nursing', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Hospital'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Zagazig Univ Faculty of PE', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Agriculture', name: 'Zagazig Univ Faculty of Agriculture', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Farming'], cons: ['Location'] },
+
+            // =========================================================================
+            // === FACULTIES: HELWAN UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Engineering', name: 'Helwan Univ Faculty of Engineering (Mataria)', loc: 'Cairo (Helwan/Mataria)', price: '2,000 - 5,000 EGP', pros: ['Industry focus', 'Textile/Mechanical'], cons: ['Commute between campuses'] },
+            { type: 'faculty', sub: 'Fine Arts', name: 'Helwan Univ Faculty of Fine Arts', loc: 'Zamalek', price: '2,000 - 5,000 EGP', pros: ['Top Arts'], cons: ['Supplies cost'] },
+            { type: 'faculty', sub: 'Applied Arts', name: 'Helwan Univ Faculty of Applied Arts', loc: 'Giza', price: '2,000 - 5,000 EGP', pros: ['Design'], cons: ['Equipment'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Helwan Univ Faculty of Commerce', loc: 'Cairo (Helwan)', price: '2,000 - 5,000 EGP', pros: ['Business admin'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Law', name: 'Helwan Univ Faculty of Law', loc: 'Cairo (Helwan)', price: '2,000 - 5,000 EGP', pros: ['Legal'], cons: ['Newer faculty'] },
+            { type: 'faculty', sub: 'Music Education', name: 'Helwan Univ Faculty of Music Education', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: ['Music'], cons: ['Instruments cost'] },
+            { type: 'faculty', sub: 'Art Education', name: 'Helwan Univ Faculty of Art Education', loc: 'Cairo (Zamalek)', price: '2,000 - 5,000 EGP', pros: ['Art teaching'], cons: ['Portfolio needed'] },
+            { type: 'faculty', sub: 'Home Economics', name: 'Helwan Univ Faculty of Home Econ', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: ['Specific skills'], cons: ['Job market'] },
+            { type: 'faculty', sub: 'Tourism & Hotels', name: 'Helwan Univ Faculty of Tourism', loc: 'Cairo (Helwan)', price: '2,000 - 5,000 EGP', pros: ['Industry'], cons: ['Shifts'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Helwan Univ Faculty of Nursing', loc: 'Cairo (Ain Helwan)', price: '2,000 - 5,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Helwan Univ Faculty of PE', loc: 'Cairo', price: '2,000 - 5,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Helwan Univ Faculty of Pharmacy', loc: 'Cairo (Ain Helwan)', price: '2,000 - 5,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+
+            // =========================================================================
+            // === FACULTIES: MINIA UNIVERSITY ===
+            // =========================================================================
+            { type: 'faculty', sub: 'Medicine', name: 'Minia Univ Faculty of Medicine', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Serves region'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Minia Univ Faculty of Engineering', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Minia Univ Faculty of Commerce', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Minia Univ Faculty of Law', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Minia Univ Faculty of Science', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Research'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Minia Univ Faculty of Education', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Arts', name: 'Minia Univ Faculty of Arts', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Archeology focus (region)'], cons: ['Theoretical'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Minia Univ Faculty of Nursing', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Minia Univ Faculty of PE', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Minia Univ Faculty of Pharmacy', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Agriculture', name: 'Minia Univ Faculty of Agriculture', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Farming'], cons: ['Location'] },
+
+            // =========================================================================
+            // === FACULTIES: OTHER REGIONAL UNIVERSITIES (Benha, Suez Canal, Beni Suef, Fayoum, Sohag, Aswan, South Valley, Damietta, Kafr El Sheikh, Port Said) ===
+            // =========================================================================
+
+            // --- Benha ---
+            { type: 'faculty', sub: 'Medicine', name: 'Benha Univ Faculty of Medicine', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Serves Qalyubia'], cons: ['Crowded'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Benha Univ Faculty of Engineering (Shoubra)', loc: 'Qalyub (Benha)', price: '1,500 - 3,000 EGP', pros: ['Strong Engineering (ex-Institute)', 'Reputation'], cons: ['Campus', 'Location'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Benha Univ Faculty of Commerce', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Benha Univ Faculty of Law', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Benha Univ Faculty of Science', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Benha Univ Faculty of Computers', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['CS'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Education', name: 'Benha Univ Faculty of Education', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Benha Univ Faculty of PE', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Benha Univ Faculty of Pharmacy', loc: 'Benha', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+            { type: 'faculty', sub: 'Vet', name: 'Benha Univ Faculty of Veterinary', loc: 'Moshtohor', price: '1,500 - 3,000 EGP', pros: ['Vet'], cons: ['Location'] },
+
+            // --- Suez Canal ---
+            { type: 'faculty', sub: 'Medicine', name: 'Suez Canal Univ Faculty of Medicine', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Strong regional'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Suez Canal Univ Faculty of Engineering', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Petroleum focus'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Suez Canal Univ Faculty of Commerce', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Suez Canal Univ Faculty of Law', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Suez Canal Univ Faculty of Science', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Suez Canal Univ Faculty of Education', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Suez Canal Univ Faculty of Computers', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['CS'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Suez Canal Univ Faculty of PE', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Suez Canal Univ Faculty of Pharmacy', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+
+            // --- Beni Suef ---
+            { type: 'faculty', sub: 'Medicine', name: 'Beni Suef Univ Faculty of Medicine', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['New investment'], cons: ['Remote'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Beni Suef Univ Faculty of Engineering', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Beni Suef Univ Faculty of Commerce', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Beni Suef Univ Faculty of Law', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Beni Suef Univ Faculty of Science', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Beni Suef Univ Faculty of Education', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Beni Suef Univ Faculty of PE', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Beni Suef Univ Faculty of Nursing', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+
+            // --- Fayoum ---
+            { type: 'faculty', sub: 'Medicine', name: 'Fayoum Univ Faculty of Medicine', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Nice city'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Fayoum Univ Faculty of Engineering', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Fayoum Univ Faculty of Commerce', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Fayoum Univ Faculty of Law', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Fayoum Univ Faculty of Science', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Fayoum Univ Faculty of Education', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Fayoum Univ Faculty of Computers', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['CS'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Fayoum Univ Faculty of PE', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Fayoum Univ Faculty of Nursing', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Archaeology', name: 'Fayoum Univ Faculty of Archaeology', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Rich region history'], cons: ['Job market'] },
+
+            // --- Sohag ---
+            { type: 'faculty', sub: 'Medicine', name: 'Sohag Univ Faculty of Medicine', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Serves region'], cons: ['Underfunded'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Sohag Univ Faculty of Engineering', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Sohag Univ Faculty of Commerce', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Sohag Univ Faculty of Law', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Sohag Univ Faculty of Science', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Sohag Univ Faculty of Education', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Sohag Univ Faculty of Nursing', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Sohag Univ Faculty of PE', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Arts', name: 'Sohag Univ Faculty of Arts', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Arts'], cons: ['Resources'] },
+
+            // --- Aswan ---
+            { type: 'faculty', sub: 'Medicine', name: 'Aswan Univ Faculty of Medicine', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Tourism link'], cons: ['Far'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Aswan Univ Faculty of Engineering', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Aswan Univ Faculty of Commerce', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Aswan Univ Faculty of Law', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Aswan Univ Faculty of Science', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Aswan Univ Faculty of Education', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Aswan Univ Faculty of Nursing', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Aswan Univ Faculty of PE', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Arts', name: 'Aswan Univ Faculty of Arts', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Nubian studies'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Archaeology', name: 'Aswan Univ Faculty of Archaeology', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Nubian history'], cons: ['Job market'] },
+
+            // --- South Valley (Qena) ---
+            { type: 'faculty', sub: 'Medicine', name: 'South Valley Univ Faculty of Medicine', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Serves region'], cons: ['Remote'] },
+            { type: 'faculty', sub: 'Engineering', name: 'South Valley Univ Faculty of Engineering', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'South Valley Univ Faculty of Commerce', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'South Valley Univ Faculty of Law', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'South Valley Univ Faculty of Science', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'South Valley Univ Faculty of Education', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'South Valley Univ Faculty of PE', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'South Valley Univ Faculty of Nursing', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Arts', name: 'South Valley Univ Faculty of Arts', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Arts'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Archaeology', name: 'South Valley Univ Faculty of Archaeology', loc: 'Luxor (Branch)', price: '1,500 - 3,000 EGP', pros: ['Ancient Thebes'], cons: ['Management'] },
+
+            // --- Damietta ---
+            { type: 'faculty', sub: 'Medicine', name: 'Damietta Univ Faculty of Medicine', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['New', 'Serves region'], cons: ['Newer'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Damietta Univ Faculty of Engineering', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Furniture/Industry link'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Damietta Univ Faculty of Commerce', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Damietta Univ Faculty of Law', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Damietta Univ Faculty of Science', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Damietta Univ Faculty of Education', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Damietta Univ Faculty of PE', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Damietta Univ Faculty of Nursing', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Arts', name: 'Damietta Univ Faculty of Arts', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Arts'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Applied Arts', name: 'Damietta Univ Faculty of Applied Arts', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Furniture design'], cons: ['Equipment'] },
+
+            // --- Kafr El Sheikh ---
+            { type: 'faculty', sub: 'Medicine', name: 'Kafr El Sheikh Univ Faculty of Medicine', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Serves region'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Kafr El Sheikh Univ Faculty of Engineering', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Kafr El Sheikh Univ Faculty of Commerce', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Business'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Kafr El Sheikh Univ Faculty of Law', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Kafr El Sheikh Univ Faculty of Science', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Fisheries'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Kafr El Sheikh Univ Faculty of Education', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Kafr El Sheikh Univ Faculty of PE', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Agriculture', name: 'Kafr El Sheikh Univ Faculty of Agriculture', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Farming/Fisheries'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Arts', name: 'Kafr El Sheikh Univ Faculty of Arts', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Arts'], cons: ['Resources'] },
+
+            // --- Port Said ---
+            { type: 'faculty', sub: 'Medicine', name: 'Port Said Univ Faculty of Medicine', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Serves region'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Engineering', name: 'Port Said Univ Faculty of Engineering', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Engineering'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Commerce', name: 'Port Said Univ Faculty of Commerce', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Port economy'], cons: ['Local market'] },
+            { type: 'faculty', sub: 'Law', name: 'Port Said Univ Faculty of Law', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Legal'], cons: ['Resources'] },
+            { type: 'faculty', sub: 'Science', name: 'Port Said Univ Faculty of Science', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Science'], cons: ['Funding'] },
+            { type: 'faculty', sub: 'Education', name: 'Port Said Univ Faculty of Education', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Teaching'], cons: ['Salary'] },
+            { type: 'faculty', sub: 'Physical Education', name: 'Port Said Univ Faculty of PE', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Sports'], cons: ['Facilities'] },
+            { type: 'faculty', sub: 'Nursing', name: 'Port Said Univ Faculty of Nursing', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Workload'] },
+            { type: 'faculty', sub: 'Computers & Info', name: 'Port Said Univ Faculty of Computers', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['CS'], cons: ['Location'] },
+            { type: 'faculty', sub: 'Pharmacy', name: 'Port Said Univ Faculty of Pharmacy', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Clinical'], cons: ['Labs'] },
+
+
+            // =========================================================================
+            // === UNIVERSITIES ===
+            // =========================================================================
+            // --- Public Universities (Regional) ===
+            { type: 'university', sub: 'Public Uni', name: 'Assiut University', loc: 'Assiut', price: '1,500 - 3,000 EGP', pros: ['Central Upper Egypt hub', 'Strong Science/Med'], cons: ['Far from Cairo'] },
+            { type: 'university', sub: 'Public Uni', name: 'Sohag University', loc: 'Sohag', price: '1,500 - 3,000 EGP', pros: ['Serves Sohag'], cons: ['Underfunded'] },
+            { type: 'university', sub: 'Public Uni', name: 'Minia University', loc: 'Minia', price: '1,500 - 3,000 EGP', pros: ['Delta/Upper Egypt link'], cons: ['Facilities'] },
+            { type: 'university', sub: 'Public Uni', name: 'Beni Suef University', loc: 'Beni Suef', price: '1,500 - 3,000 EGP', pros: ['Science investment'], cons: ['Distance'] },
+            { type: 'university', sub: 'Public Uni', name: 'Fayoum University', loc: 'Fayoum', price: '1,500 - 3,000 EGP', pros: ['Nice city', 'Newer campus'], cons: ['Regional'] },
+            { type: 'university', sub: 'Public Uni', name: 'South Valley University', loc: 'Qena', price: '1,500 - 3,000 EGP', pros: ['Upper Egypt service'], cons: ['Remote'] },
+            { type: 'university', sub: 'Public Uni', name: 'Aswan University', loc: 'Aswan', price: '1,500 - 3,000 EGP', pros: ['Tourism link'], cons: ['Far'] },
+            { type: 'university', sub: 'Public Uni', name: 'New Valley University', loc: 'Kharga', price: '1,500 - 3,000 EGP', pros: ['Serves Oasis'], cons: ['Very remote'] },
+            { type: 'university', sub: 'Public Uni', name: 'Mansoura University', loc: 'Mansoura', price: '1,500 - 3,000 EGP', pros: ['Strong Medicine', 'Delta hub'], cons: ['Campus'] },
+            { type: 'university', sub: 'Public Uni', name: 'Zagazig University', loc: 'Zagazig', price: '1,500 - 3,000 EGP', pros: ['Strong Medicine', 'Delta'], cons: ['Location'] },
+            { type: 'university', sub: 'Public Uni', name: 'Benha University', loc: 'Qalyubia', price: '1,500 - 3,000 EGP', pros: ['Industrial zone link'], cons: ['Pollution'] },
+            { type: 'university', sub: 'Public Uni', name: 'Tanta University', loc: 'Tanta', price: '1,500 - 3,000 EGP', pros: ['Strong Engineering', 'Delta central'], cons: ['Crowded'] },
+            { type: 'university', sub: 'Public Uni', name: 'Kafr El Sheikh University', loc: 'Kafr El Sheikh', price: '1,500 - 3,000 EGP', pros: ['Fisheries/Agriculture'], cons: ['Regional'] },
+            { type: 'university', sub: 'Public Uni', name: 'Damietta University', loc: 'Damietta', price: '1,500 - 3,000 EGP', pros: ['Furniture industry link', 'New'], cons: ['Regional'] },
+            { type: 'university', sub: 'Public Uni', name: 'Suez Canal University', loc: 'Ismailia', price: '1,500 - 3,000 EGP', pros: ['Canal zone'], cons: ['Regional'] },
+            { type: 'university', sub: 'Public Uni', name: 'Port Said University', loc: 'Port Said', price: '1,500 - 3,000 EGP', pros: ['Port economy'], cons: ['Location'] },
+
+            // === PRIVATE UNIVERSITIES ===
+            { type: 'university', sub: 'Private Uni', name: 'AUC (American Univ in Cairo)', loc: 'New Cairo', price: '400,000+ EGP/USD', pros: ['Global recognition', 'Liberal arts'], cons: ['Expensive', 'Culture gap'] },
+            { type: 'university', sub: 'Private Uni', name: 'GUC (German Univ in Cairo)', loc: 'New Cairo', price: '150,000 - 250,000 EGP', pros: ['German link', 'Strong Engineering/Bio'], cons: ['Strict admin', 'Campus life'] },
+            { type: 'university', sub: 'Private Uni', name: 'BUE (British Univ in Egypt)', loc: 'El Sherouk', price: '150,000 - 200,000 EGP', pros: ['UK link', 'Engineering'], cons: ['Sherouk location', 'Transport'] },
+            { type: 'university', sub: 'Private Uni', name: 'MUST (Misr Univ for Sci & Tech)', loc: '6th October', price: '80,000 - 120,000 EGP', pros: ['Dental/Pharma strong', 'Established'], cons: ['Mid-tier rep', 'Campus size'] },
+            { type: 'university', sub: 'Private Uni', name: 'MSA (Modern Sciences & Arts)', loc: '6th October', price: '120,000 - 180,000 EGP', pros: ['Arts/Design strong', 'Greenwich partnership'], cons: ['Campus management', 'Crowded'] },
+            { type: 'university', sub: 'Private Uni', name: 'Pharos University', loc: 'Alexandria', price: '60,000 - 90,000 EGP', pros: ['Best private in Alex', 'Affordable'], cons: ['Less Cairo fame', 'Facilities'] },
+            { type: 'university', sub: 'Private Uni', name: 'Arab Academy for Science (AAST)', loc: 'Alexandria/Cairo', price: '70,000 - 120,000 EGP', pros: ['Maritime/Transport focus', 'Good business'], cons: ['Semi-military style'] },
+            { type: 'university', sub: 'Private Uni', name: 'Modern University for Business & Science', loc: 'New Cairo', price: '50,000 - 80,000 EGP', pros: ['Affordable', 'Growing'], cons: ['New', 'Less prestige'] },
+            { type: 'university', sub: 'Private Uni', name: 'Nile University', loc: 'New Cairo (Sheikh Zayed)', price: '100,000 - 150,000 EGP', pros: ['Research focus', 'Engineering/CS'], cons: ['New', 'High fees vs public'] },
+            { type: 'university', sub: 'Private Uni', name: 'German International Univ (GIU)', loc: 'New Cairo', price: '100,000 - 150,000 EGP', pros: ['German system'], cons: ['Smaller than GUC'] },
+            { type: 'university', sub: 'Private Uni', name: 'Ahram Canadian Univ (ACU)', loc: '6th October', price: '70,000 - 100,000 EGP', pros: ['Canadian curriculum'], cons: ['Transport', 'New'] },
+            { type: 'university', sub: 'Private Uni', name: 'Future University', loc: 'New Cairo', price: '60,000 - 90,000 EGP', pros: ['Affordable'], cons: ['Quality varies by faculty'] },
+            { type: 'university', sub: 'Private Uni', name: 'Egypt Univ for Informatics (EUI)', loc: 'New Cairo', price: '70,000 - 100,000 EGP', pros: ['Specialized in AI/Data', 'Gov backed'], cons: ['New', 'Limited majors'] },
+            { type: 'university', sub: 'Private Uni', name: 'Galala University', loc: 'Galala City', price: '60,000 - 90,000 EGP', pros: ['Modern facilities', 'Scholarships'], cons: ['Remote location'] },
+
+            // === INSTITUTES (Summary) ===
+            { type: 'institute', sub: 'Institute', name: 'Higher Institute of Engineering (Shoubra)', loc: 'Cairo (Public)', price: '2,000 - 4,000 EGP', pros: ['Public institute (cheap)', 'Engineering degree'], cons: ['Not a "Faculty"', 'Old facilities'] },
+            { type: 'institute', sub: 'Institute', name: 'Higher Institute of Computer (Maadi)', loc: 'Cairo (Public)', price: '2,000 - 4,000 EGP', pros: ['Public computer degree', 'Cheap'], cons: ['Older curriculum', 'Crowded'] },
+            { type: 'institute', sub: 'Institute', name: 'Higher Institute of Social Work', loc: 'Multiple', price: '2,000 - 4,000 EGP', pros: ['Social contribution', 'Gov jobs'], cons: ['Low pay', 'Emotional toll'] },
+            { type: 'institute', sub: 'Institute', name: 'Higher Institute of Cinema', loc: 'Cairo', price: '2,000 - 4,000 EGP', pros: ['Famous for media'], cons: ['Hard to get in'] },
+        ];
+
+        // --- DOM ELEMENTS ---
+        const grid = document.getElementById('content-grid');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        let currentFilter = 'all';
+
+        // --- RENDER FUNCTION ---
+        function renderData(data) {
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                grid.innerHTML = `<div class="no-results"><i class="fa-regular fa-face-frown-open"></i> No results found.</div>`;
+                return;
+            }
+
+            data.forEach((item, index) => {
+                const card = document.createElement('div');
+                
+                // Determine Color Class
+                let colorClass = 'cat-public-school';
+                let badgeColor = '#3498db';
+
+                // Colors mapping
+                if(item.sub.includes('Language')) { colorClass = 'cat-lang-school'; badgeColor = '#9b59b6'; }
+                if(item.sub.includes('Intl')) { colorClass = 'cat-intl-school'; badgeColor = '#e67e22'; }
+                if(item.sub.includes('Applied Tech')) { colorClass = 'cat-tech-school'; badgeColor = '#16a085'; }
+                if(item.sub.includes('Public Uni')) { colorClass = 'cat-public-uni'; badgeColor = '#27ae60'; }
+                if(item.sub.includes('Private Uni')) { colorClass = 'cat-private-uni'; badgeColor = '#c0392b'; }
+                if(item.sub.includes('Institute')) { colorClass = 'cat-inst'; badgeColor = '#7f8c8d'; }
+                
+                // Specific Faculty Colors
+                if(item.sub.includes('Medicine')) { colorClass = 'cat-med'; badgeColor = '#e74c3c'; }
+                else if(item.sub.includes('Dentistry')) { colorClass = 'cat-dent'; badgeColor = '#8e44ad'; }
+                else if(item.sub.includes('Pharmacy')) { colorClass = 'cat-pharma'; badgeColor = '#27ae60'; }
+                else if(item.sub.includes('Engineering')) { colorClass = 'cat-eng'; badgeColor = '#e67e22'; }
+                else if(item.sub.includes('Computer')) { colorClass = 'cat-cs'; badgeColor = '#2980b9'; }
+                else if(item.sub.includes('Commerce')) { colorClass = 'cat-biz'; badgeColor = '#f1c40f'; }
+                else if(item.sub.includes('Vet')) { colorClass = 'cat-vet'; badgeColor = '#795548'; }
+                else if(item.sub.includes('Nursing')) { colorClass = 'cat-nursing'; badgeColor = '#e91e63'; }
+                else if(item.sub.includes('Physical Education')) { colorClass = 'cat-pe'; badgeColor = '#009688'; }
+                else if(item.sub.includes('Science')) { colorClass = 'cat-science'; badgeColor = '#9b59b6'; }
+                else if(item.sub.includes('Law')) { colorClass = 'cat-law'; badgeColor = '#34495e'; }
+                else if(item.sub.includes('Sharia')) { colorClass = 'cat-sharia'; badgeColor = '#795548'; }
+                else if(item.sub.includes('Arts') && !item.sub.includes('Fine')) { colorClass = 'cat-art'; badgeColor = '#e91e63'; }
+                else if(item.sub.includes('Fine')) { colorClass = 'cat-fine-arts'; badgeColor = '#ff4081'; }
+                else if(item.sub.includes('Education')) { colorClass = 'cat-edu'; badgeColor = '#ff9800'; }
+                else if(item.sub.includes('Applied Arts')) { colorClass = 'cat-fine-arts'; badgeColor = '#ff4081'; } // Group with fine arts
+                else if(item.sub.includes('Home')) { colorClass = 'cat-edu'; badgeColor = '#ff9800'; }
+                else if(item.sub.includes('Music')) { colorClass = 'cat-art'; badgeColor = '#e91e63'; }
+                else if(item.sub.includes('Tourism')) { colorClass = 'cat-biz'; badgeColor = '#f1c40f'; }
+                else if(item.sub.includes('Archaeology')) { colorClass = 'cat-science'; badgeColor = '#9b59b6'; }
+                else if(item.sub.includes('Al-Alsun')) { colorClass = 'cat-art'; badgeColor = '#e91e63'; }
+                else if(item.sub.includes('Specific')) { colorClass = 'cat-edu'; badgeColor = '#ff9800'; }
+
+                // Add classes
+                card.className = `card ${colorClass} animate-entry`;
+                
+                // Add staggered animation delay based on index
+                // This creates the "wave" effect. Every card appears 50ms after the previous one.
+                card.style.animationDelay = `${index * 50}ms`;
+
+                const prosHtml = item.pros.map(p => `<li>${p}</li>`).join('');
+                const consHtml = item.cons.map(c => `<li>${c}</li>`).join('');
+
+                card.innerHTML = `
+                    <div class="card-badge" style="background-color: ${badgeColor}">${item.sub}</div>
+                    <div class="card-title">${item.name}</div>
+                    <div class="card-loc"><i class="fa-solid fa-location-dot"></i> ${item.loc}</div>
+                    <div class="price-tag"><i class="fa-solid fa-money-bill-wave"></i> ${item.price}</div>
+                    
+                    <div class="pc-header" style="color: var(--pro-color)">Pros</div>
+                    <ul class="pc-list pro-list">${prosHtml}</ul>
+                    
+                    <div class="pc-header" style="color: var(--con-color)">Cons</div>
+                    <ul class="pc-list con-list">${consHtml}</ul>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- FILTER FUNCTION ---
+        function filter() {
+            const query = searchInput.value.toLowerCase();
+            
+            const filtered = db.filter(item => {
+                // Type Filter logic
+                const typeMatch = currentFilter === 'all' || 
+                                  (currentFilter === 'school' && item.type === 'school') ||
+                                  (currentFilter === 'university' && item.type === 'university') ||
+                                  (currentFilter === 'faculty' && item.type === 'faculty') ||
+                                  (currentFilter === 'institute' && item.type === 'institute');
+
+                // Search Filter
+                const searchMatch = item.name.toLowerCase().includes(query) || 
+                                    item.loc.toLowerCase().includes(query) ||
+                                    item.sub.toLowerCase().includes(query);
+
+                return typeMatch && searchMatch;
+            });
+
+            renderData(filtered);
+        }
+
+        // --- EVENT LISTENERS ---
+        searchInput.addEventListener('input', filter);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                filter();
+            });
+        });
+
+        // --- INITIALIZE ---
+        renderData(db);
+
+    </script>
+</body>
+</html>
